@@ -1,0 +1,16 @@
+<Window x:Class="OG_Fake_Parser.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="OG Fake Parser" Height="180" Width="420">
+    <Grid Margin="12">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+        </Grid.RowDefinitions>
+        <StackPanel Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,10,0,10">
+            <Button x:Name="BtnMdStats" Content="MD Stats" Width="160" Height="40" Margin="8" Click="BtnMdStats_Click"/>
+            <Button x:Name="BtnTogglStats" Content="Toggl Stats" Width="160" Height="40" Margin="8" Click="BtnTogglStats_Click"/>
+        </StackPanel>
+        <TextBlock x:Name="textStatus" Grid.Row="1" Text="Ready" HorizontalAlignment="Center" VerticalAlignment="Top" FontWeight="Bold"/>
+    </Grid>
+</Window>
