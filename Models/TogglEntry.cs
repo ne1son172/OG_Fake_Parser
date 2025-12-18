@@ -9,5 +9,7 @@ namespace OG_Fake_Parser.Models
         public DateTime StartDate { get; set; }
         public DateTime EndDate { get; set; }
         public TimeSpan Duration { get; set; }
+
+        //Email,Client,Project,Task,Description,Billable,Start date,Start time,End date,End time,Duration,Tags
     }
 }

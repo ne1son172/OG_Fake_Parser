@@ -16,7 +16,7 @@ namespace OG_Fake_Parser
         public static Dictionary<string, double> ParseTogglCsv(string filePath)
         {
             // Result dictionary
-            var projectDurations = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, double> projectDurations = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
             try
             {
