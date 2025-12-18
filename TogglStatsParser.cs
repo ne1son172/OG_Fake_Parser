@@ -1,12 +1,13 @@
+using CsvHelper;
+using CsvHelper.Configuration;
+using OG_Fake_Parser.Models;
 using System;
+using System.Collections;
 using System.Collections.Generic;
+using System.Globalization;
 using System.IO;
 using System.Linq;
 using System.Text;
-using OG_Fake_Parser.Models;
-using CsvHelper;
-using CsvHelper.Configuration;
-using System.Globalization;
 using System.Windows;
 
 
@@ -14,10 +15,11 @@ namespace OG_Fake_Parser
 {
     public static class TogglStatsParser
     {
-        public static Dictionary<string, double> ParseTogglCsv(string filePath)
+        public static List<TogglEntry> ParseTogglCsv(string filePath)
         {
-            // Result dictionary
-            Dictionary<string, double> resultDictionary = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            // I THINK I DONT NEED THAT
+            //// Result dictionary
+            //Dictionary<string, double> resultDictionary = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
             try
             {
@@ -35,11 +37,11 @@ namespace OG_Fake_Parser
                 };
 
                 // Reading CSV
+                List<TogglEntry> togglEntriesList = new List<TogglEntry>();
                 using (StreamReader streamReader = new StreamReader(filePath))
                 using (CsvReader csvReader = new CsvReader(streamReader, csvConfig))
                 {
-                    var csvRecords = csvReader.GetRecords<dynamic>().ToList();
-                    List<TogglEntry> togglEntriesList = new List<TogglEntry>();
+                    var csvRecords = csvReader.GetRecords<dynamic>().ToList();                    
 
                     foreach (var currentRecord in csvRecords)
                     {
@@ -67,38 +69,96 @@ namespace OG_Fake_Parser
                     }
                 }
 
-                return resultDictionary;
+                return togglEntriesList;
             }
             catch (Exception ex)
             {
                 MessageBox.Show(ex.Message);
-                return new Dictionary<string, double>();
+                return null;
             }
         }
 
 
-        public static void WriteSummaryCsv(string path, List<TogglEntry> entries)
+        public static void WriteSummaryCsv(string path, List<TogglEntry> inputEntries)
         {
-            Dictionary<string, double> dict = new Dictionary<string, double>();
-            foreach (var eee in entries)
-            {
-                var key = string.IsNullOrEmpty(eee.Project) ? "No Project" : eee.Project;
-                if (!dict.ContainsKey(key))
+            Dictionary<string, double> tempDict = new Dictionary<string, double>();
+
+            List<string> togglsProjectCats = new List<string> {
+                "Chores_Clean",
+                "Chores_Cook",
+                "Chores_Misc",
+                "CultRest_Cinema",
+                "CultRest_Concert",
+                "CultRest_Galery",
+                "CultRest_Movie@Home",
+                "CultRest_NBA",
+                "CultRest_Series+SU",
+                "CultRest_YT",
+                "Gaming_Nin",
+                "Gaming_PC",
+                "Gaming_PS4",
+                "Health_Basic",
+                "Health_Bike",
+                "Health_Meditation",
+                "Health_Run",
+                "Health_Silent.Walking",
+                "Job_Leo812",
+                "Job_On.The.Run",
+                "Lang_Deu",
+                "Lang_Lat",
+                "Lang_Pol",
+                "Lang_Prog",
+                "Lang_Spa",
+                "Music_FLS",
+                "Music_M.I.Play",
+                "Reading_CBR",
+                "Reading_Print",
+                "System_PARA/Obsidian",
+                "System_Planning",
+                "System_Road"
+            };
+
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.AppendLine("Project;Duration");            
+
+            foreach (string projectCat in togglsProjectCats)
+            {                
+                if (!tempDict.ContainsKey(projectCat))
                 {
-                    dict[key] = 0.0;
+                    tempDict[projectCat] = 0.0;
                 }
-                dict[key] += eee.Duration.TotalHours;
+                //tempDict[projectCat] += 
+
+                //double projectCatDuration = tempDict.ContainsKey(projectCat) ? tempDict[projectCat] : 0;
+                double projectCatDuration = tempDict[projectCat];
+                stringBuilder.AppendLine($"{projectCat};{projectCatDuration}");
+            }
+
+            File.WriteAllText(path, stringBuilder.ToString(), Encoding.UTF8);
+
+            /*
+            Dictionary<string, double> tempDict = new Dictionary<string, double>();
+            
+            foreach (TogglEntry currentEntry in inputEntries)
+            {
+                var key = string.IsNullOrEmpty(currentEntry.Project) ? "No Project" : currentEntry.Project;
+                if (!tempDict.ContainsKey(key))
+                {
+                    tempDict[key] = 0.0;
+                }
+                tempDict[key] += currentEntry.Duration.TotalHours;
             }
 
             using (var sw = new StreamWriter(path, false, System.Text.Encoding.UTF8))
             {
                 sw.WriteLine("Project;Total Hours");
-                foreach (var kv in dict.OrderByDescending(xxx => xxx.Value))
+                foreach (var kv in tempDict.OrderByDescending(xxx => xxx.Value))
                 {
                     sw.WriteLine(kv.Key + ";" + Math.Round(kv.Value,2).ToString(System.Globalization.CultureInfo.CurrentCulture));
                 }
             }
-        }
-        
+            */
+        }        
+
     }
 }

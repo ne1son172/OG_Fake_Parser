@@ -56,15 +56,21 @@ namespace OG_Fake_Parser
             try
             {
                 textStatus.Text = "Parsing Toggl...";
-                //List<TogglEntry> togglEntries = TogglStatsParser.ParseTogglCsv(togglDialog.FileName);
-                //// =========================
-                //int week = 0;
-                //if (togglEntries.Count > 0) week = GetIsoWeekOfYear(togglEntries[0].StartDate);
-                //string desktop = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
-                //string outPath = Path.Combine(desktop, "W" + week.ToString("D2") + "_Toggl_Summary.csv");
-                //TogglStatsParser.WriteSummaryCsv(outPath, togglEntries);
-                //textStatus.Text = "Toggl export complete";
-                //MessageBox.Show("Toggl CSV created on Desktop:\n" + outPath, "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
+                
+                List<TogglEntry> togglEntries = TogglStatsParser.ParseTogglCsv(togglDialog.FileName);                
+                
+                int week = 0;
+                if (togglEntries.Count > 0)
+                {
+                    week = GetIsoWeekOfYear(togglEntries[0].StartDate);
+                }
+                
+                string desktopFolder = Environment.GetFolderPath(Environment.SpecialFolder.DesktopDirectory);
+                string outputPath = Path.Combine(desktopFolder, "W" + week.ToString("D2") + "_Toggl_Summary.csv");
+                TogglStatsParser.WriteSummaryCsv(outputPath, togglEntries);
+                
+                textStatus.Text = "Toggl export complete";
+                MessageBox.Show("Toggl CSV created on Desktop:\n" + outputPath, "Export Complete", MessageBoxButton.OK, MessageBoxImage.Information);
             }
             catch (Exception ex)
             {
