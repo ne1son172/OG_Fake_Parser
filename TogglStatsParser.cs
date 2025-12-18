@@ -7,6 +7,7 @@ using OG_Fake_Parser.Models;
 using CsvHelper;
 using CsvHelper.Configuration;
 using System.Globalization;
+using System.Windows;
 
 
 namespace OG_Fake_Parser
@@ -16,11 +17,11 @@ namespace OG_Fake_Parser
         public static Dictionary<string, double> ParseTogglCsv(string filePath)
         {
             // Result dictionary
-            Dictionary<string, double> projectDurations = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
+            Dictionary<string, double> resultDictionary = new Dictionary<string, double>(StringComparer.OrdinalIgnoreCase);
 
             try
             {
-                // Detect delimiter
+                // Detect delimiter (; || ,)
                 var firstLine = File.ReadLines(filePath).FirstOrDefault() ?? "";
                 var delimiter = firstLine.Contains(';') ? ";" : ",";
 
@@ -33,40 +34,44 @@ namespace OG_Fake_Parser
                     BadDataFound = null
                 };
 
-                using (var reader = new StreamReader(filePath))
-                using (var csv = new CsvReader(reader, csvConfig))
+                // Reading CSV
+                using (StreamReader streamReader = new StreamReader(filePath))
+                using (CsvReader csvReader = new CsvReader(streamReader, csvConfig))
                 {
-                    var csvRecords = csv.GetRecords<dynamic>().ToList();
+                    var csvRecords = csvReader.GetRecords<dynamic>().ToList();
                     List<TogglEntry> togglEntriesList = new List<TogglEntry>();
 
                     foreach (var currentRecord in csvRecords)
                     {
-                        var dict = (IDictionary<string, object>)currentRecord;
+                        var tempDict = (IDictionary<string, object>)currentRecord;                                               
 
-                        DateTime.TryParse(dict["Start date"]?.ToString(), out var start);
-                        DateTime.TryParse(dict["End date"]?.ToString(), out var end);
+                        DateTime.TryParse(tempDict["Start date"]?.ToString(), out var startDate);
+                        DateTime.TryParse(tempDict["Start time"]?.ToString(), out var startTime);
+                        DateTime.TryParse(tempDict["End date"]?.ToString(), out var endDate);
+                        DateTime.TryParse(tempDict["End time"]?.ToString(), out var endTime);
                         TimeSpan duration = TimeSpan.Zero;
-                        TimeSpan.TryParse(dict["Duration"]?.ToString(), out duration);
-
-                        // I NEED ALSO START TIME END END TIME
-                        // ALSO THERE IS A POSIBILLITY TO PARSE TAGS
+                        TimeSpan.TryParse(tempDict["Duration"]?.ToString(), out duration);
+                        
                         togglEntriesList.Add(new TogglEntry
-                        {
-                            Description = dict["Description"]?.ToString(),
-                            Project = dict["Project"]?.ToString(),
-                            StartDate = start,
-                            EndDate = end,
-                            Duration = duration
+                        {                                                   
+                            Project = tempDict["Project"]?.ToString(),
+                            Description = tempDict["Description"]?.ToString(),
+                            StartDate = startDate,
+                            StartTime = startTime,
+                            EndDate = endDate,
+                            EndTime = endTime,
+                            Duration = duration,
+                            Tag = tempDict["Tags"]?.ToString()
                         });
 
                     }
                 }
 
-                return projectDurations;
+                return resultDictionary;
             }
             catch (Exception ex)
             {
-                //textStatus.Text = ex.Message;
+                MessageBox.Show(ex.Message);
                 return new Dictionary<string, double>();
             }
         }
