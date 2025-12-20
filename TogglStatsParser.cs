@@ -78,87 +78,139 @@ namespace OG_Fake_Parser
             }
         }
 
-
         public static void WriteSummaryCsv(string path, List<TogglEntry> inputEntries)
         {
             Dictionary<string, double> tempDict = new Dictionary<string, double>();
 
-            List<string> togglsProjectCats = new List<string> {
-                "Chores_Clean",
-                "Chores_Cook",
-                "Chores_Misc",
-                "CultRest_Cinema",
-                "CultRest_Concert",
-                "CultRest_Galery",
-                "CultRest_Movie@Home",
-                "CultRest_NBA",
-                "CultRest_Series+SU",
-                "CultRest_YT",
-                "Gaming_Nin",
-                "Gaming_PC",
-                "Gaming_PS4",
-                "Health_Basic",
-                "Health_Bike",
-                "Health_Meditation",
-                "Health_Run",
-                "Health_Silent.Walking",
-                "Job_Leo812",
-                "Job_On.The.Run",
-                "Lang_Deu",
-                "Lang_Lat",
-                "Lang_Pol",
-                "Lang_Prog",
-                "Lang_Spa",
-                "Music_FLS",
-                "Music_M.I.Play",
-                "Reading_CBR",
-                "Reading_Print",
-                "System_PARA/Obsidian",
-                "System_Planning",
-                "System_Road"
-            };
+            foreach (TogglEntry currentToggleEntry in inputEntries)
+            {
+                string projectName = string.IsNullOrWhiteSpace(currentToggleEntry.Project)
+                    ? "No Project"
+                    : currentToggleEntry.Project;
+
+                if (!tempDict.ContainsKey(projectName))
+                {
+                    tempDict[projectName] = 0.0;
+                }
+
+                tempDict[projectName] += currentToggleEntry.Duration.TotalHours;
+            }
+
+            List<string> togglsProjectCats = new List<string>
+                {
+                    "Chores_Clean",
+                    "Chores_Cook",
+                    "Chores_Misc",
+                    "CultRest_Cinema",
+                    "CultRest_Concert",
+                    "CultRest_Galery",
+                    "CultRest_Movie@Home",
+                    "CultRest_NBA",
+                    "CultRest_Series+SU",
+                    "CultRest_YT",
+                    "Gaming_Nin",
+                    "Gaming_PC",
+                    "Gaming_PS4",
+                    "Health_Basic",
+                    "Health_Bike",
+                    "Health_Meditation",
+                    "Health_Run",
+                    "Health_Silent.Walking",
+                    "Job_Leo812",
+                    "Job_On.The.Run",
+                    "Lang_Deu",
+                    "Lang_Lat",
+                    "Lang_Pol",
+                    "Lang_Prog",
+                    "Lang_Spa",
+                    "Music_FLS",
+                    "Music_M.I.Play",
+                    "Reading_CBR",
+                    "Reading_Print",
+                    "System_PARA/Obsidian",
+                    "System_Planning",
+                    "System_Road"
+                };
 
             StringBuilder stringBuilder = new StringBuilder();
-            stringBuilder.AppendLine("Project;Duration");            
+            stringBuilder.AppendLine("Project;Duration");
 
             foreach (string projectCat in togglsProjectCats)
-            {                
-                if (!tempDict.ContainsKey(projectCat))
-                {
-                    tempDict[projectCat] = 0.0;
-                }
-                //tempDict[projectCat] += 
+            {
+                double projectCatDuration = tempDict.ContainsKey(projectCat)
+                    ? tempDict[projectCat]
+                    : 0.0;
 
-                //double projectCatDuration = tempDict.ContainsKey(projectCat) ? tempDict[projectCat] : 0;
-                double projectCatDuration = tempDict[projectCat];
-                stringBuilder.AppendLine($"{projectCat};{projectCatDuration}");
+                stringBuilder.AppendLine(
+                    $"{projectCat};{Math.Round(projectCatDuration, 1)}"
+                );
             }
 
             File.WriteAllText(path, stringBuilder.ToString(), Encoding.UTF8);
+        }
 
-            /*
-            Dictionary<string, double> tempDict = new Dictionary<string, double>();
-            
-            foreach (TogglEntry currentEntry in inputEntries)
-            {
-                var key = string.IsNullOrEmpty(currentEntry.Project) ? "No Project" : currentEntry.Project;
-                if (!tempDict.ContainsKey(key))
-                {
-                    tempDict[key] = 0.0;
-                }
-                tempDict[key] += currentEntry.Duration.TotalHours;
-            }
 
-            using (var sw = new StreamWriter(path, false, System.Text.Encoding.UTF8))
-            {
-                sw.WriteLine("Project;Total Hours");
-                foreach (var kv in tempDict.OrderByDescending(xxx => xxx.Value))
-                {
-                    sw.WriteLine(kv.Key + ";" + Math.Round(kv.Value,2).ToString(System.Globalization.CultureInfo.CurrentCulture));
-                }
-            }
-            */
-        }        
+
+        //public static void WriteSummaryCsv(string path, List<TogglEntry> inputEntries)
+        //{
+        //    Dictionary<string, double> tempDict = new Dictionary<string, double>();            
+
+        //    foreach (TogglEntry currentToggleEntry in inputEntries)
+        //    {
+        //        tempDict[currentToggleEntry.Project] += currentToggleEntry.Duration.TotalHours;
+        //    }
+
+        //    List<string> togglsProjectCats = new List<string> {
+        //        "Chores_Clean",
+        //        "Chores_Cook",
+        //        "Chores_Misc",
+        //        "CultRest_Cinema",
+        //        "CultRest_Concert",
+        //        "CultRest_Galery",
+        //        "CultRest_Movie@Home",
+        //        "CultRest_NBA",
+        //        "CultRest_Series+SU",
+        //        "CultRest_YT",
+        //        "Gaming_Nin",
+        //        "Gaming_PC",
+        //        "Gaming_PS4",
+        //        "Health_Basic",
+        //        "Health_Bike",
+        //        "Health_Meditation",
+        //        "Health_Run",
+        //        "Health_Silent.Walking",
+        //        "Job_Leo812",
+        //        "Job_On.The.Run",
+        //        "Lang_Deu",
+        //        "Lang_Lat",
+        //        "Lang_Pol",
+        //        "Lang_Prog",
+        //        "Lang_Spa",
+        //        "Music_FLS",
+        //        "Music_M.I.Play",
+        //        "Reading_CBR",
+        //        "Reading_Print",
+        //        "System_PARA/Obsidian",
+        //        "System_Planning",
+        //        "System_Road"
+        //    };
+
+        //    StringBuilder stringBuilder = new StringBuilder();
+        //    stringBuilder.AppendLine("Project;Duration");            
+
+        //    foreach (string projectCat in togglsProjectCats)
+        //    {                
+        //        if (!tempDict.ContainsKey(projectCat))
+        //        {
+        //            tempDict[projectCat] = 0.0;
+        //        }              
+
+        //        double projectCatDuration = tempDict[projectCat];
+        //        stringBuilder.AppendLine($"{projectCat};{projectCatDuration}");
+        //    }
+
+        //    File.WriteAllText(path, stringBuilder.ToString(), Encoding.UTF8);            
+        //}        
 
     }
 }
