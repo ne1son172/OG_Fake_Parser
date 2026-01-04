@@ -98,9 +98,76 @@ namespace OG_Fake_Parser
 
             List<string> togglsProjectCats = new List<string>
                 {
+                    "Chores_Clean",                    
+                    "Chores_Misc",
+                    "CultRest_Cartoons",
+                    "CultRest_Cinema",
+                    "CultRest_Concert",
+                    "CultRest_Gallery",
+                    "CultRest_Movie@Home",
+                    "CultRest_NBA",
+                    "CultRest_Series",
+                    "CultRest_Stand-Up",
+                    "CultRest_YouTube",
+                    "Gaming_Nintendo",
+                    "Gaming_PC",
+                    "Gaming_PlayStation",
+                    "Health_Basic",
+                    "Health_Bike",                    
+                    "Health_Run",
+                    "Health_Walking",
+                    "Job_Leo812",
+                    "Job_On.The.Run",
+                    "Linguistics",
+                    "Music_FLS",
+                    "Music_M.I.Play",
+                    "Reading_CBR",
+                    "Reading_Print",
+                    "System_PARA/Obsidian",                    
+                    "System_Road"
+                };
+
+            StringBuilder stringBuilder = new StringBuilder();
+            stringBuilder.AppendLine("Project;Duration");
+
+            foreach (string projectCat in togglsProjectCats)
+            {
+                double projectCatDuration = tempDict.ContainsKey(projectCat)
+                    ? tempDict[projectCat]
+                    : 0.0;
+
+                stringBuilder.AppendLine(
+                    $"{projectCat};{Math.Round(projectCatDuration, 2)}"
+                );
+            }
+
+            File.WriteAllText(path, stringBuilder.ToString(), Encoding.UTF8);
+        }
+
+        public static void WriteSummaryCsv_oldYear_2025_edition(string path, List<TogglEntry> inputEntries)
+        {
+            Dictionary<string, double> tempDict = new Dictionary<string, double>();
+
+            foreach (TogglEntry currentToggleEntry in inputEntries)
+            {
+                string projectName = string.IsNullOrWhiteSpace(currentToggleEntry.Project)
+                    ? "No Project"
+                    : currentToggleEntry.Project;
+
+                if (!tempDict.ContainsKey(projectName))
+                {
+                    tempDict[projectName] = 0.0;
+                }
+
+                tempDict[projectName] += currentToggleEntry.Duration.TotalHours;
+            }
+
+            List<string> togglsProjectCats = new List<string>
+                {
                     "Chores_Clean",
                     "Chores_Cook",
                     "Chores_Misc",
+                    "CultRest_Cartoons",
                     "CultRest_Cinema",
                     "CultRest_Concert",
                     "CultRest_Galery",
@@ -142,75 +209,13 @@ namespace OG_Fake_Parser
                     : 0.0;
 
                 stringBuilder.AppendLine(
-                    $"{projectCat};{Math.Round(projectCatDuration, 1)}"
+                    $"{projectCat};{Math.Round(projectCatDuration, 2)}"
                 );
             }
 
             File.WriteAllText(path, stringBuilder.ToString(), Encoding.UTF8);
-        }
+        }           
 
-
-
-        //public static void WriteSummaryCsv(string path, List<TogglEntry> inputEntries)
-        //{
-        //    Dictionary<string, double> tempDict = new Dictionary<string, double>();            
-
-        //    foreach (TogglEntry currentToggleEntry in inputEntries)
-        //    {
-        //        tempDict[currentToggleEntry.Project] += currentToggleEntry.Duration.TotalHours;
-        //    }
-
-        //    List<string> togglsProjectCats = new List<string> {
-        //        "Chores_Clean",
-        //        "Chores_Cook",
-        //        "Chores_Misc",
-        //        "CultRest_Cinema",
-        //        "CultRest_Concert",
-        //        "CultRest_Galery",
-        //        "CultRest_Movie@Home",
-        //        "CultRest_NBA",
-        //        "CultRest_Series+SU",
-        //        "CultRest_YT",
-        //        "Gaming_Nin",
-        //        "Gaming_PC",
-        //        "Gaming_PS4",
-        //        "Health_Basic",
-        //        "Health_Bike",
-        //        "Health_Meditation",
-        //        "Health_Run",
-        //        "Health_Silent.Walking",
-        //        "Job_Leo812",
-        //        "Job_On.The.Run",
-        //        "Lang_Deu",
-        //        "Lang_Lat",
-        //        "Lang_Pol",
-        //        "Lang_Prog",
-        //        "Lang_Spa",
-        //        "Music_FLS",
-        //        "Music_M.I.Play",
-        //        "Reading_CBR",
-        //        "Reading_Print",
-        //        "System_PARA/Obsidian",
-        //        "System_Planning",
-        //        "System_Road"
-        //    };
-
-        //    StringBuilder stringBuilder = new StringBuilder();
-        //    stringBuilder.AppendLine("Project;Duration");            
-
-        //    foreach (string projectCat in togglsProjectCats)
-        //    {                
-        //        if (!tempDict.ContainsKey(projectCat))
-        //        {
-        //            tempDict[projectCat] = 0.0;
-        //        }              
-
-        //        double projectCatDuration = tempDict[projectCat];
-        //        stringBuilder.AppendLine($"{projectCat};{projectCatDuration}");
-        //    }
-
-        //    File.WriteAllText(path, stringBuilder.ToString(), Encoding.UTF8);            
-        //}        
 
     }
 }

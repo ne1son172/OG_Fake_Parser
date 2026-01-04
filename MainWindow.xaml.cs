@@ -1,14 +1,18 @@
+﻿using Microsoft.Win32;
+using OG_Fake_Parser.Models;
 using System;
 using System.Collections.Generic;
 using System.IO;
+using System.Text;
 using System.Windows;
-using Microsoft.Win32;
-using OG_Fake_Parser.Models;
 
 namespace OG_Fake_Parser
 {
     public partial class MainWindow : Window
     {
+        public string lastDisplayText { get; set; }
+        public string lastCopyText { get; set; }
+
         public MainWindow()
         {
             InitializeComponent();
@@ -88,5 +92,82 @@ namespace OG_Fake_Parser
             return System.Globalization.CultureInfo.InvariantCulture.Calendar.GetWeekOfYear(time,
                 System.Globalization.CalendarWeekRule.FirstFourDayWeek, DayOfWeek.Monday);
         }
+
+        private void YesterdayNba_Click(object sender, RoutedEventArgs e)
+        {
+            string file = GetYesterdayFile();
+            var nba = MdStatsParser.ParseMdFile(file);
+            //string text = FormatNba(nba.NbaStats);
+            BuildNbaOutput(nba.NbaStats);
+            //ShowPreview(text);
+        }
+
+        private void YesterdayNutrition_Click(object sender, RoutedEventArgs e)
+        {
+            string file = GetYesterdayFile();
+            var nut = MdStatsParser.ParseMdFile(file);
+            string text = FormatNutrition(nut.NutritionStats);            
+            ShowPreview(text);
+        }
+
+        private string GetYesterdayFile()
+        {
+            string root = @"F:\Mamba_9\02 Areas\_Diary\Daily Notes";
+            string day = DateTime.Today.AddDays(-1).ToString("yyyy-MM-dd");
+            return Path.Combine(root, $"{day}.md");
+        }
+
+        private string FormatNba(Dictionary<string, double> stats)
+        {
+            StringBuilder sb = new StringBuilder();            
+            
+            foreach (var kv in stats)
+                sb.AppendLine($"{kv.Value}");
+
+            return sb.ToString();
+        }
+
+        private void BuildNbaOutput(Dictionary<string, double> stats)
+        {
+            StringBuilder display = new StringBuilder();
+            StringBuilder copy = new StringBuilder();
+
+            foreach (var kv in stats)
+            {
+                display.AppendLine($"{kv.Key}: {kv.Value}");
+                copy.AppendLine(kv.Value.ToString());
+            }
+
+            lastDisplayText = display.ToString();
+            lastCopyText = copy.ToString();
+
+            PreviewBox.Text = lastDisplayText;
+            HiddenCopyBox.Text = lastCopyText;
+
+            HiddenCopyBox.SelectAll();
+            HiddenCopyBox.Copy();
+        }
+
+
+        private string FormatNutrition(Dictionary<string, double> stats)
+        {
+            StringBuilder sb = new StringBuilder();            
+
+            foreach (var kv in stats)
+                sb.AppendLine($"{kv.Value}");
+
+            return sb.ToString();
+        }
+        
+
+        private void ShowPreview(string text)
+        {
+            //PreviewBox.Text = text;
+            //PreviewBox.Focus();
+            //PreviewBox.SelectAll();                                
+
+        }
+
+
     }
 }
