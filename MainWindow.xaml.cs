@@ -106,8 +106,9 @@ namespace OG_Fake_Parser
         {
             string file = GetYesterdayFile();
             var nut = MdStatsParser.ParseMdFile(file);
-            string text = FormatNutrition(nut.NutritionStats);            
-            ShowPreview(text);
+            //string text = FormatNutrition(nut.NutritionStats);            
+            BuildNutritionOutput(nut.NutritionStats);
+            //ShowPreview(text);
         }
 
         private string GetYesterdayFile()
@@ -117,15 +118,15 @@ namespace OG_Fake_Parser
             return Path.Combine(root, $"{day}.md");
         }
 
-        private string FormatNba(Dictionary<string, double> stats)
-        {
-            StringBuilder sb = new StringBuilder();            
+        //private string FormatNba(Dictionary<string, double> stats)
+        //{
+        //    StringBuilder sb = new StringBuilder();            
             
-            foreach (var kv in stats)
-                sb.AppendLine($"{kv.Value}");
+        //    foreach (var kv in stats)
+        //        sb.AppendLine($"{kv.Value}");
 
-            return sb.ToString();
-        }
+        //    return sb.ToString();
+        //}
 
         private void BuildNbaOutput(Dictionary<string, double> stats)
         {
@@ -149,16 +150,36 @@ namespace OG_Fake_Parser
         }
 
 
-        private string FormatNutrition(Dictionary<string, double> stats)
+        //private string FormatNutrition(Dictionary<string, double> stats)
+        //{
+        //    StringBuilder sb = new StringBuilder();            
+
+        //    foreach (var kv in stats)
+        //        sb.AppendLine($"{kv.Value}");
+
+        //    return sb.ToString();
+        //}
+
+        private void BuildNutritionOutput(Dictionary<string, double> stats)
         {
-            StringBuilder sb = new StringBuilder();            
+            StringBuilder display = new StringBuilder();
+            StringBuilder copy = new StringBuilder();
 
             foreach (var kv in stats)
-                sb.AppendLine($"{kv.Value}");
+            {
+                display.AppendLine($"{kv.Key}: {kv.Value}");
+                copy.AppendLine(kv.Value.ToString());
+            }
 
-            return sb.ToString();
+            lastDisplayText = display.ToString();
+            lastCopyText = copy.ToString();
+
+            PreviewBox.Text = lastDisplayText;
+            HiddenCopyBox.Text = lastCopyText;
+
+            HiddenCopyBox.SelectAll();
+            HiddenCopyBox.Copy();
         }
-        
 
         private void ShowPreview(string text)
         {
